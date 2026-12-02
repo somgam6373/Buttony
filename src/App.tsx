@@ -23,7 +23,7 @@ export default function App() {
         <h1 className="sr-only">단추 케이스 스튜디오</h1>
         <Stage />
         <Sheet />
-        <nav className="tabs" role="tablist" aria-label="설정">
+        <nav className="tabs" role="tablist" aria-label="설정" onFocus={() => document.body.classList.remove('tabs-hide')}>
           {TABS.map(([k, label]) => (
             <button key={k} className="tab" role="tab" id={'t-' + k} aria-controls={'p-' + k} aria-selected={ui.tab === k} type="button" onClick={() => toggleTab(k)}>
               {label}

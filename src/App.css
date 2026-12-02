@@ -257,6 +257,15 @@ body.cutting .splitter,body.cutting .sheet,body.cutting .tabs,body.cutting .tool
 .tabs{flex:0 0 auto;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:0;background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
 .tab{min-height:54px;font-size:14px;border-bottom:0;border-top:3px solid transparent}
 .tab[aria-selected="true"]{border-bottom-color:transparent;border-top-color:var(--accent)}
+/* 세로 화면: 시트를 내려 읽는 동안 하단 탭을 아래로 밀어 낸다.
+   미리보기 높이가 바뀌면 케이스가 들썩이므로, 탭이 빠지는 만큼 시트를 늘려 합을 유지한다 */
+@media not all and (orientation:landscape){
+ .tabs{position:relative;z-index:1;transition:transform .22s ease,margin-top .22s ease}
+ body.tabs-hide .sheet:not(.lv-min):not(.peek){height:calc(42dvh + var(--tabs-h,0px))}
+ body.tabs-hide .sheet.lv-max:not(.peek){height:calc(78dvh + var(--tabs-h,0px))}
+ body.tabs-hide .sheet:not(.lv-min):not(.peek) ~ .tabs{margin-top:calc(-1 * var(--tabs-h,0px));transform:translateY(100%)}
+}
+@media(prefers-reduced-motion:reduce){.tabs{transition:none}}
 .chip{min-height:44px;padding:0 14px}
 .swatch{width:40px;height:40px}
 .btn{min-height:44px}

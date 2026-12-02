@@ -131,13 +131,25 @@ function Splitter({ sheetRef }: { sheetRef: { current: HTMLDivElement | null } }
 
 const pane = (tab: Tab) => ({ className: 'pane', id: 'p-' + tab, role: 'tabpanel', 'aria-labelledby': 't-' + tab, hidden: ui.tab !== tab })
 
+/** 시트를 아래로 스크롤하면 하단 탭을 숨기고, 위로 스크롤하면 다시 보인다 */
+function onSheetScroll(e: { currentTarget: HTMLDivElement }, last: { current: number }) {
+  const y = e.currentTarget.scrollTop, d = y - last.current
+  if (Math.abs(d) < 8) return
+  last.current = y
+  const hide = d > 0 && y > 40, b = document.body
+  if (hide === b.classList.contains('tabs-hide')) return
+  if (hide) b.style.setProperty('--tabs-h', document.querySelector<HTMLElement>('.tabs')!.offsetHeight + 'px')
+  b.classList.toggle('tabs-hide', hide)
+}
+
 export default function Sheet() {
   useStudio()
   const ref = useRef<HTMLDivElement>(null)
+  const lastY = useRef(0)
   return (
     <>
       <Splitter sheetRef={ref} />
-      <div className={'sheet lv-' + ui.sheet + (ui.peek ? ' peek' : '')} id="sheet" ref={ref}>
+      <div className={'sheet lv-' + ui.sheet + (ui.peek ? ' peek' : '')} id="sheet" ref={ref} onScroll={(e) => onSheetScroll(e, lastY)}>
         <div {...pane('case')}><CasePane /></div>
         <div {...pane('btn')}><ButtonPane /></div>
         <div {...pane('ex')}><ExamplesPane /></div>
