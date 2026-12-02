@@ -1,8 +1,8 @@
 import type { Btn, PatchOverride, Patchwork, StudioState } from '../core/types'
 import { uid } from '../core/random'
-import { type ButtonPreset, defaultPatGap, makeButton } from '../domain/catalog'
+import { BTN_COLORS, type ButtonPreset, defaultPatGap, makeButton } from '../domain/catalog'
 import { type Design } from '../domain/designs'
-import { PW_PRESETS, pwDefaults } from '../domain/patchwork'
+import { palette, PW_PRESETS, pwDefaults } from '../domain/patchwork'
 import { currentPatchwork, matchButtonColor } from '../domain/patchworkGeometry'
 import { forgetImage, preloadImage } from '../render/images'
 import { drawScene } from '../render/scene'
@@ -268,27 +268,28 @@ export function resetPatch() {
   toast('이 조각을 원래대로 돌렸어요')
 }
 
+/** 패치워크면 그 색 조합, 아니면 케이스 색·무늬 색과 단추 견본 색에서 고른다 */
+function matchPalette(g: unknown) {
+  return g ? palette(S.pw.pal) : [S.color, ...(S.pat !== 'none' ? [S.patColor] : []), ...BTN_COLORS]
+}
+
 export function matchAllButtons() {
-  const g = currentPatchwork(S)
-  if (!g) {
-    toast('패치워크 패턴일 때 쓸 수 있어요')
-    return
-  }
   if (!S.buttons.length) {
     toast('맞출 단추가 없어요')
     return
   }
+  const g = currentPatchwork(S)
   edit(() => {
-    const m = currentModel()
-    S.buttons.forEach((b, i) => matchButtonColor(b, i, g, m, S.pw.pal, S.color))
+    const m = currentModel(), pal = matchPalette(g)
+    S.buttons.forEach((b, i) => matchButtonColor(b, i, g, m, pal, S.color))
   }, true)
-  toast('단추 ' + S.buttons.length + '개의 색을 패치워크에 맞췄어요')
+  toast('단추 ' + S.buttons.length + '개의 색을 케이스에 맞췄어요')
 }
 
 export function matchSelectedButton() {
   const g = currentPatchwork(S), b = selectedButton()
-  if (!g || !b) return
-  edit(() => matchButtonColor(b, S.buttons.indexOf(b), g, currentModel(), S.pw.pal, S.color), true)
+  if (!b) return
+  edit(() => matchButtonColor(b, S.buttons.indexOf(b), g, currentModel(), matchPalette(g), S.color), true)
   toast('이 단추 색을 맞췄어요')
 }
 

@@ -2,7 +2,7 @@ import type { Pt } from '../core/types'
 import { polyCentroid, currentPatchwork } from '../domain/patchworkGeometry'
 import { interactPing } from '../render/redraw'
 import { drawScene, type CutDraft, type ResizeHandle } from '../render/scene'
-import { S, currentModel, notify, subscribe, ui } from '../store/studio'
+import { S, caseCardOpen, currentModel, notify, subscribe, ui } from '../store/studio'
 
 /*
  * 미리보기 캔버스의 화면 좌표계. 상태(S)가 아니라 보기 방식만 다룬다.
@@ -52,7 +52,7 @@ export function renderNow() {
   view.oy = L.oy
   view.handle = drawScene(ctx, S, L.ppm, L.ox, L.oy, {
     shadow: true,
-    overlay: { dpr: vp.dpr, cutMode: ui.cutMode, cutDraft: overlay.cutDraft, snapHint: overlay.snapHint, sizing: overlay.sizing },
+    overlay: { dpr: vp.dpr, cutMode: ui.cutMode, cutDraft: overlay.cutDraft, snapHint: overlay.snapHint, sizing: overlay.sizing, pick: caseCardOpen() ? ui.caseCard : '' },
   })
 }
 

@@ -115,10 +115,18 @@ export function bindPointer(cv: HTMLCanvasElement) {
         // 빈 곳 탭: 단추 선택 해제, 패치워크면 조각 선택
         S.sel = null
         let tp: number | null = null
-        if (S.pat === 'patch') {
+        const q = toMM(pan), m = currentModel()
+        // 모델의 카메라 좌표는 왼쪽 위 기준, 단추 좌표는 가운데 기준
+        const cx = q.x + m.w / 2, cy = q.y + m.h / 2
+        const onCam = m.cut.some((s) => (s.k === 'rr' ? cx >= s.x && cx <= s.x + s.w && cy >= s.y && cy <= s.y + s.h : Math.hypot(cx - s.x, cy - s.y) <= s.d / 2))
+        const prev = ui.caseCard
+        ui.caseCard = ''
+        if (onCam) ui.caseCard = prev === 'dev' ? '' : 'dev'
+        else if (S.pat === 'patch') {
           const ix = patchUnder(pan)
           if (ix >= 0 && ix !== S.selPatch) tp = ix
-        }
+        } else if (prev !== 'case' && Math.abs(q.x) <= m.w / 2 && Math.abs(q.y) <= m.h / 2) ui.caseCard = 'case'
+        // 다시 탭하면 닫힌다
         S.selPatch = tp
         refresh()
         renderNow()
@@ -185,6 +193,7 @@ export function bindPointer(cv: HTMLCanvasElement) {
       pushUndo()
       S.sel = b.id
       S.selPatch = null
+      ui.caseCard = ''
       const q = toMM(p)
       drag = { id: b.id, ox: q.x - b.x, oy: q.y - b.y, sx: p.x, sy: p.y }
       showTab('btn')

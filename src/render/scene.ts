@@ -1,5 +1,5 @@
 import type { Pt, StudioState } from '../core/types'
-import { TAU, rrPath, rrPathFill } from '../core/path'
+import { TAU, camShape, rrPath, rrPathFill } from '../core/path'
 import { darken, lighten } from '../core/color'
 import { resolveModel } from '../domain/models'
 import { currentPatchwork } from '../domain/patchworkGeometry'
@@ -19,6 +19,8 @@ export interface SceneOverlay {
   snapHint: Pt | null
   /** 크기 조절 중이면 지름 라벨을 보여 준다 */
   sizing: boolean
+  /** 색 카드가 열린 대상을 표시한다 */
+  pick: '' | 'case' | 'dev'
 }
 
 const ACCENT = '#3447D4'
@@ -105,30 +107,39 @@ export function drawScene(c: CanvasRenderingContext2D, s: StudioState, ppm: numb
     handle = { x: bcx + hx, y: bcy + hy, r: hr, cx: bcx, cy: bcy }
   }
 
-  // 선택한 패치워크 조각
+  // 선택한 패치워크 조각, 케이스, 카메라: 은은한 바탕 + 흰 테두리 위 점선
+  const mark = (p: Path2D) => {
+    c.save()
+    c.save()
+    c.clip(p)
+    c.fillStyle = 'rgba(52,71,212,.12)'
+    c.fillRect(ox, oy, w, h)
+    c.restore()
+    c.lineJoin = 'round'
+    c.lineWidth = 4.5 * dp
+    c.strokeStyle = 'rgba(255,255,255,.9)'
+    c.stroke(p)
+    c.setLineDash([7 * dp, 5 * dp])
+    c.lineWidth = 2.5 * dp
+    c.strokeStyle = ACCENT
+    c.stroke(p)
+    c.restore()
+  }
   if (s.pat === 'patch' && s.selPatch != null) {
     const pl = currentPatchwork(s)?.polys[s.selPatch]
     if (pl) {
-      c.save()
-      c.beginPath()
-      c.moveTo(ox + pl[0][0] * ppm, oy + pl[0][1] * ppm)
-      for (let i = 1; i < pl.length; i++) c.lineTo(ox + pl[i][0] * ppm, oy + pl[i][1] * ppm)
-      c.closePath()
-      c.save()
-      c.clip()
-      c.fillStyle = 'rgba(52,71,212,.12)'
-      c.fillRect(ox, oy, w, h)
-      c.restore()
-      c.lineJoin = 'round'
-      c.lineWidth = 4.5 * dp
-      c.strokeStyle = 'rgba(255,255,255,.9)'
-      c.stroke()
-      c.setLineDash([7 * dp, 5 * dp])
-      c.lineWidth = 2.5 * dp
-      c.strokeStyle = ACCENT
-      c.stroke()
-      c.restore()
+      const p = new Path2D()
+      p.moveTo(ox + pl[0][0] * ppm, oy + pl[0][1] * ppm)
+      for (let i = 1; i < pl.length; i++) p.lineTo(ox + pl[i][0] * ppm, oy + pl[i][1] * ppm)
+      p.closePath()
+      mark(p)
     }
+  }
+  if (o.pick === 'case') mark(back)
+  else if (o.pick === 'dev') {
+    const p = new Path2D()
+    for (const cs of m.cut) camShape(p, ppm, ox, oy, cs)
+    mark(p)
   }
 
   // 자르기 선: 연장선(점선)과 실제 선

@@ -75,6 +75,8 @@ export const ui = {
   cutMode: false,
   /** 자르기 모드에서 한 손가락 끌기로 자르는 대신 화면을 옮긴다 */
   cutPan: false,
+  /** 미리보기에서 탭하면 뜨는 색 카드. case: 케이스(패치워크 아닐 때), dev: 카메라를 탭한 기종 색 */
+  caseCard: '' as '' | 'case' | 'dev',
   toast: '',
   toastOn: false,
   clip: null as Btn | null,
@@ -171,6 +173,8 @@ export function changed() {
 
 export const currentModel = (): ProductModel => resolveModel(S)
 export const selectedButton = (): Btn | null => S.buttons.find((b) => b.id === S.sel) ?? null
+/** 케이스·기종 색 카드가 지금 보이는지 */
+export const caseCardOpen = () => S.sel == null && !ui.cutMode && (ui.caseCard === 'dev' || (ui.caseCard === 'case' && S.pat !== 'patch'))
 
 /* ---------- 세션 상태 ---------- */
 

@@ -240,8 +240,8 @@ const cdist = (a: string, b: string) => {
 }
 
 /** 단추가 놓인 조각 색과 대비되도록 단추·실·무늬 색을 고른다. 단추를 직접 바꾼다. */
-export function matchButtonColor(b: Btn, i: number, g: PatchGeometry | null, m: ProductModel, palName: string, caseColor: string) {
-  const pal = palette(palName).slice(), idx = g ? patchAt(g, m, b.x, b.y) : -1, base = idx >= 0 ? g!.specs[idx].base : caseColor
+export function matchButtonColor(b: Btn, i: number, g: PatchGeometry | null, m: ProductModel, pal: string[], caseColor: string) {
+  const idx = g ? patchAt(g, m, b.x, b.y) : -1, base = idx >= 0 ? g!.specs[idx].base : caseColor
   const sc = pal
     .filter((c) => c.toLowerCase() !== base.toLowerCase())
     .map((c) => ({ c, d: Math.abs(lumOf(c) - lumOf(base)) + cdist(c, base) * 0.6 }))
@@ -304,7 +304,7 @@ export function autoButtons(mid: string, scale: number, pw: Patchwork, n: number
       mat: st.mat || 'gloss', color: st.color || '#F4F1EA', rim: st.rim !== false, thread: st.thread !== false, tc: '#F4F1EA', ts: st.ts || 'x',
       rot: 0, pat: 'none', pc: '#F4F1EA', ps: 6,
     }
-    matchButtonColor(b, i, g, m, pw.pal, caseColor)
+    matchButtonColor(b, i, g, m, palette(pw.pal), caseColor)
     return b
   })
 }

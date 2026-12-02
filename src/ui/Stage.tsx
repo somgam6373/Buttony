@@ -4,10 +4,10 @@ import { attachViewport, resetZoom, Z, zoomStep } from '../canvas/viewport'
 import { PRESETS } from '../domain/catalog'
 import { currentPatchwork } from '../domain/patchworkGeometry'
 import { addPreset, clearButtons, copySelected, deleteSelected, matchAllButtons, paste, savePng, shufflePatches } from '../store/actions'
-import { currentModel, selectedButton, toast, ui, undo, undoStack, useStudio } from '../store/studio'
+import { caseCardOpen, currentModel, selectedButton, toast, ui, undo, undoStack, useStudio } from '../store/studio'
 import { Icon } from './controls'
 import { useStoredFlag } from './useStoredFlag'
-import PatchEditCard from './PatchEditCard'
+import PatchEditCard, { CaseEditCard } from './PatchEditCard'
 
 /** 접기/펴기 버튼처럼 한쪽이 사라지면 다른 쪽으로 초점을 옮긴다 */
 function useFocusAfter(dep: unknown) {
@@ -40,7 +40,7 @@ function Tools() {
       <button className="btn" type="button" aria-label="조각 다시 섞기" title={isPw ? '조각 다시 섞기' : '패치워크 패턴일 때 쓸 수 있어요'} disabled={!isPw} onClick={shufflePatches}>
         <Icon d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
       </button>
-      <button className="btn" type="button" aria-label="단추 색을 패치워크에 맞추기" title={isPw ? '단추 색을 패치워크에 맞추기' : '패치워크 패턴일 때 쓸 수 있어요'} disabled={!isPw} onClick={matchAllButtons}>
+      <button className="btn" type="button" aria-label="단추 색을 케이스에 맞추기" title="단추 색을 케이스에 맞추기" onClick={matchAllButtons}>
         <Icon d="M12 3a9 9 0 1 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.3-4-7.8-9-7.8zM7.5 12h.01M9.5 7.5h.01M14.5 7.5h.01" />
       </button>
       <button className="btn primary" type="button" aria-label="PNG로 저장" title="PNG로 저장" onClick={savePng}>
@@ -92,7 +92,8 @@ export default function Stage() {
   }, [])
 
   const m = currentModel(), sel = !!selectedButton(), g = ui.cutMode ? currentPatchwork(S) : null
-  const peOpen = ui.cutMode || S.selPatch != null
+  const caseOpen = caseCardOpen()
+  const peOpen = ui.cutMode || S.selPatch != null || caseOpen
 
   return (
     <section className={'stage' + (peOpen ? ' pe-open' : '')} id="stage" data-bg={S.bg} ref={stageRef}>
@@ -118,7 +119,7 @@ export default function Stage() {
           <b>선 {(S.pw.cuts || []).length} · 조각 {g ? g.polys.length : 0}</b>
         </div>
       )}
-      {peOpen && <PatchEditCard />}
+      {caseOpen ? <CaseEditCard /> : peOpen && <PatchEditCard />}
     </section>
   )
 }

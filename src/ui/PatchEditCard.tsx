@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { BTN_COLORS, CASE_COLORS } from '../domain/catalog'
+import { BTN_COLORS, CASE_COLORS, DEVICE_COLORS } from '../domain/catalog'
 import { FAB_TYPES, palette, PW_BASES, PW_PAL_NAMES, PW_PALS } from '../domain/patchwork'
 import { imageEpoch } from '../render/images'
-import { chooseFabric, clearCuts, deselectPatch, resetPatch, selectedPatchSpec, setCutBase, setPatch, setPw, undoLastCut } from '../store/actions'
-import { setCutMode, toggleCutPan, ui, useStudio } from '../store/studio'
+import { chooseFabric, clearCuts, deselectPatch, resetPatch, selectedPatchSpec, setCutBase, setDoc, setPatch, setPw, undoLastCut } from '../store/actions'
+import { notify, setCutMode, toggleCutPan, ui, useStudio } from '../store/studio'
 import { openColorPicker } from './colorPickerState'
 import { Icon, Thumb } from './controls'
 import { drawFabric } from './thumbs'
@@ -68,6 +68,47 @@ function CutBar() {
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+/** 미리보기에서 케이스(패치워크 아닐 때)나 카메라를 탭하면 뜨는 색 카드 */
+export function CaseEditCard() {
+  const S = useStudio()
+  const dev = ui.caseCard === 'dev'
+  const cols = [...new Set([...(dev ? DEVICE_COLORS : [...CASE_COLORS, '#FFFFFF', ...BTN_COLORS])].map((c) => c.toLowerCase()))]
+  const rows = (dev ? [['devColor', '기종 색']] : [['color', '케이스 색'], ...(S.pat !== 'none' ? [['patColor', '무늬 색']] : [])]) as ['color' | 'patColor' | 'devColor', string][]
+  const title = dev ? '기종' : '케이스'
+  const close = () => {
+    ui.caseCard = ''
+    notify()
+  }
+  return (
+    <div className="pedit" role="group" aria-label={title + ' 색 바꾸기'}>
+      <div className="pe-body">
+        <div className="pe-head">
+          <strong>{title}</strong>
+          <button type="button" className="pe-x" aria-label={title + ' 색 카드 닫기'} onClick={close}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+        {rows.map(([k, label]) => (
+          <div key={k} className="pe-colrow" role="group" aria-label={label}>
+            <span aria-hidden="true">{label}</span>
+            <div className="pe-cols">
+              {cols.map((c) => (
+                <button key={c} type="button" className="pe-col" style={{ background: c }} aria-label={label + ' ' + c} aria-pressed={c === S[k].toLowerCase()} onClick={() => setDoc(k, c, true)} />
+              ))}
+              <button
+                type="button"
+                className="pe-col pe-colmore"
+                aria-label={label + ' 직접 고르기'}
+                onClick={(e) => openColorPicker({ label, value: S[k], onInput: (c) => setDoc(k, c), returnFocus: e.currentTarget })}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

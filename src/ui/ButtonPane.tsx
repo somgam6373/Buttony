@@ -9,7 +9,7 @@ import Segments from './Segments'
 import { drawButtonPattern } from './thumbs'
 
 function ButtonEditor({ b }: { b: Btn }) {
-  const S = useStudio()
+  useStudio()
   const hasPat = (b.pat || 'none') !== 'none', hasHoles = b.holes === '4' || b.holes === '2'
   const look = JSON.stringify({ ...b, id: '', x: 0, y: 0 })
   return (
@@ -23,7 +23,7 @@ function ButtonEditor({ b }: { b: Btn }) {
             <button className="btn" type="button" disabled={!ui.clip} onClick={paste}>붙여넣기</button>
             <button className="btn" type="button" onClick={() => moveSelectedInStack(true)}>앞으로</button>
             <button className="btn" type="button" onClick={() => moveSelectedInStack(false)}>뒤로</button>
-            {S.pat === 'patch' && <button className="btn" type="button" onClick={matchSelectedButton}>패치워크 색 맞추기</button>}
+            <button className="btn" type="button" onClick={matchSelectedButton}>케이스 색 맞추기</button>
             <button className="btn danger" type="button" onClick={deleteSelected}>삭제</button>
           </>
         }
